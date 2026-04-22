@@ -1,0 +1,204 @@
+{% extends 'base.html' %}
+{% load static %}
+
+
+{% block title %}Login - CollaboraSync{% endblock %}
+
+{% block auth_content %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+
+<style>
+    body {
+        background: linear-gradient(135deg, #a1c4fd 0%, #c2e9fb 100%);
+        font-family: 'Segoe UI', sans-serif;
+        position: relative;
+        overflow: hidden;
+    }
+
+    /* Optional floating cloud SVGs */
+    .cloud-bg {
+        position: absolute;
+        top: -50px;
+        left: -100px;
+        width: 300px;
+        opacity: 0.2;
+        z-index: 0;
+        animation: float 12s ease-in-out infinite;
+    }
+
+    .cloud-bg.right {
+        top: auto;
+        bottom: -50px;
+        left: auto;
+        right: -100px;
+        animation-delay: 3s;
+    }
+
+    @keyframes float {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(30px); }
+    }
+
+    .auth-container {
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 2rem;
+        z-index: 1;
+        position: relative;
+    }
+
+    .auth-card {
+        background: white;
+        max-width: 420px;
+        width: 100%;
+        padding: 2.5rem;
+        border-radius: 16px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        transition: transform 0.3s ease;
+        z-index: 2;
+    }
+
+    .auth-card:hover {
+        transform: translateY(-5px);
+    }
+
+    .auth-logo {
+        font-size: 2rem;
+        font-weight: 700;
+        color: #4a5568;
+        text-align: center;
+        margin-bottom: 1.2rem;
+    }
+
+    .auth-logo i {
+        color: #4a90e2;
+        margin-right: 0.5rem;
+    }
+
+    .auth-subtitle {
+        text-align: center;
+        color: #718096;
+        margin-bottom: 2rem;
+        font-size: 0.95rem;
+    }
+
+    .form-label {
+        font-weight: 600;
+        color: #4a5568;
+        margin-bottom: 0.5rem;
+    }
+
+    .form-control {
+        border-radius: 10px;
+        border: 2px solid #e2e8f0;
+        padding: 0.75rem;
+        transition: border-color 0.3s ease;
+    }
+
+    .form-control:focus {
+        border-color: #4a90e2;
+        box-shadow: none;
+    }
+
+    .btn-primary {
+        background: #4a90e2;
+        border: none;
+        border-radius: 10px;
+        padding: 0.75rem;
+        font-weight: 600;
+    }
+
+    .btn-primary:hover {
+        background: #357bd8;
+    }
+
+    .auth-footer {
+        text-align: center;
+        margin-top: 1.5rem;
+        font-size: 0.9rem;
+        color: #718096;
+    }
+
+    .auth-link {
+        color: #4a90e2;
+        text-decoration: none;
+        font-weight: 600;
+    }
+
+    .auth-link:hover {
+        color: #357bd8;
+    }
+
+    .alert {
+        border-radius: 8px;
+        margin-bottom: 1.5rem;
+    }
+</style>
+
+<!-- Optional SVG Clouds -->
+<img src="{% static 'img/cloud-left.svg' %}" class="cloud-bg" alt="cloud">
+<img src="{% static 'img/cloud-right.svg' %}" class="cloud-bg right" alt="cloud">
+
+<div class="auth-container">
+    <div class="auth-card">
+        <div class="auth-logo">
+            <i class="fas fa-cloud"></i> CollaboraSync
+        </div>
+        <p class="auth-subtitle">Sign in to your cloud workspace</p>
+
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        <form method="post" class="auth-form">
+            {% csrf_token %}
+            <div class="mb-4">
+                <label for="{{ form.username.id_for_label }}" class="form-label">Username</label>
+                {{ form.username }}
+                {% if form.username.errors %}
+                    <div class="text-danger mt-1">
+                        {% for error in form.username.errors %}
+                            {{ error }}
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            </div>
+
+            <div class="mb-4">
+                <label for="{{ form.password.id_for_label }}" class="form-label">Password</label>
+                {{ form.password }}
+                {% if form.password.errors %}
+                    <div class="text-danger mt-1">
+                        {% for error in form.password.errors %}
+                            {{ error }}
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            </div>
+
+            {% if form.non_field_errors %}
+                <div class="alert alert-danger">
+                    {% for error in form.non_field_errors %}
+                        {{ error }}
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            <div class="d-grid mb-3">
+                <button type="submit" class="btn btn-primary">Sign In</button>
+            </div>
+        </form>
+
+        <div class="auth-footer">
+            Don't have an account? <a href="{% url 'accounts:register' %}" class="auth-link">Sign up</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

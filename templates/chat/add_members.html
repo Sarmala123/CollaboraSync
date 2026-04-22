@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Add Members to {{ chat_room.name }} - Task Management{% endblock %}
+{% block page_title %}Add Members to Chat Room{% endblock %}
+
+{% block extra_css %}
+<style>
+  body {
+    background: linear-gradient(135deg, #e0f7fa, #f0f4ff);
+    background-attachment: fixed;
+  }
+</style>
+{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item">
+    <a href="{% url 'dashboard:index' %}" class="breadcrumb-link">Dashboard</a>
+</li>
+<li class="breadcrumb-item">
+    <a href="{% url 'chat:list' %}" class="breadcrumb-link">Chat Rooms</a>
+</li>
+<li class="breadcrumb-item">
+    <a href="{% url 'chat:detail' chat_room.id %}" class="breadcrumb-link">{{ chat_room.name }}</a>
+</li>
+<li class="breadcrumb-item">
+    <span class="breadcrumb-link">Add Members</span>
+</li>
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-10 col-lg-8">
+        <div class="card shadow rounded-4 border-0">
+            <div class="card-header bg-white border-bottom-0">
+                <h5 class="fw-semibold text-primary">Add Members to <span class="text-dark">{{ chat_room.name }}</span></h5>
+            </div>
+            <div class="card-body">
+
+                <!-- Current Members -->
+                <div class="mb-4">
+                    <h6 class="text-secondary mb-3">Current Members ({{ chat_room.members.count }})</h6>
+                    <div class="d-flex flex-wrap gap-2">
+                        {% for member in chat_room.members.all %}
+                        <div class="d-flex align-items-center bg-light px-3 py-2 rounded-pill shadow-sm">
+                            {% if member.userprofile.avatar %}
+                            <img src="{{ member.userprofile.avatar.url }}" alt="{{ member.username }}" class="rounded-circle me-2" style="width: 28px; height: 28px;">
+                            {% else %}
+                            <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center me-2" style="width: 28px; height: 28px; font-size: 0.75rem;">
+                                {{ member.username|first|upper }}
+                            </div>
+                            {% endif %}
+                            <span class="me-2 small fw-medium">{{ member.get_full_name|default:member.username }}</span>
+                            {% if member == chat_room.created_by %}
+                            <span class="badge bg-primary text-white">creator</span>
+                            {% endif %}
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <hr class="my-4">
+
+                <!-- Add Members Form -->
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold">Select Users to Add</label>
+                        <select name="members" multiple class="form-select shadow-sm rounded-3 border-secondary" style="height: 200px;">
+                            {% for user in available_users %}
+                            <option value="{{ user.id }}">
+                                {{ user.get_full_name|default:user.username }}
+                                {% if user.userprofile %} ({{ user.userprofile.get_role_display }}) {% endif %}
+                            </option>
+                            {% empty %}
+                            <option disabled>No users available to add</option>
+                            {% endfor %}
+                        </select>
+                        <small class="form-text text-muted">Hold <kbd>Ctrl</kbd> (or <kbd>Command</kbd> on Mac) to select multiple users.</small>
+                    </div>
+
+                    <div class="d-flex justify-content-between">
+                        <a href="{% url 'chat:detail' chat_room.id %}" class="btn btn-outline-secondary rounded-pill px-4">Cancel</a>
+                        <button type="submit" class="btn btn-primary rounded-pill px-4">
+                            <i class="fas fa-user-plus me-1"></i> Add Selected Members
+                        </button>
+                    </div>
+                </form>
+
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

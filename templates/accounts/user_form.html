@@ -1,0 +1,96 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ action }} User - Task Management{% endblock %}
+
+{% block extra_css %}
+<style>
+    body {
+        background-color: #eaf4ff;
+    }
+
+    .form-card {
+        border-radius: 10px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        background: #fff;
+    }
+
+    .form-label {
+        font-weight: 500;
+        color: #333;
+    }
+
+    .btn-primary {
+        box-shadow: 0 2px 6px rgba(0, 123, 255, 0.3);
+    }
+
+    .btn-secondary {
+        box-shadow: 0 2px 6px rgba(108, 117, 125, 0.2);
+    }
+
+    .form-text {
+        font-size: 0.85rem;
+        color: #6c757d;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{% url 'accounts:user_list' %}">User Management</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">{{ action }} User</li>
+                </ol>
+            </nav>
+            <h1 class="display-5 mb-0">{{ action }} User</h1>
+            <p class="text-muted">Fill in the user details below</p>
+            <hr>
+        </div>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="form-card p-4">
+                <form method="post">
+                    {% csrf_token %}
+
+                    {% for field in form.visible_fields %}
+                    <div class="mb-3 row">
+                        <label for="{{ field.id_for_label }}" class="col-sm-3 col-form-label form-label">{{ field.label }}</label>
+                        <div class="col-sm-9">
+                            {{ field }}
+                            {% if field.help_text %}
+                            <div class="form-text">{{ field.help_text|safe }}</div>
+                            {% endif %}
+                            {% for error in field.errors %}
+                            <div class="text-danger small">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endfor %}
+
+                    {% if form.non_field_errors %}
+                    <div class="alert alert-danger">
+                        {% for error in form.non_field_errors %}
+                        {{ error }}
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+
+                    <div class="row mt-4">
+                        <div class="col-sm-9 offset-sm-3">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save me-1"></i> {{ action }} User
+                            </button>
+                            <a href="{% url 'accounts:user_list' %}" class="btn btn-secondary ms-2">Cancel</a>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

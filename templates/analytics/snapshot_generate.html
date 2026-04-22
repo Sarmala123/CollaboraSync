@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Generate Analytics Snapshot{% endblock %}
+{% block content %}
+<h2 class="mb-4">Generate Snapshot</h2>
+<form method="post" class="card p-4" style="max-width:600px">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <button class="btn btn-success">Generate</button>
+  <a class="btn btn-secondary" href="{% url 'analytics:snapshot_list' %}">Cancel</a>
+</form>
+{% endblock %}

@@ -1,0 +1,294 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}CollaboraSync Admin Portal{% endblock %}
+
+{% block extra_css %}
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+<style>
+    html, body {
+        height: 100%;
+        margin: 0;
+        background: linear-gradient(135deg, #dceeff, #b3d4fc);
+        font-family: 'Segoe UI', sans-serif;
+    }
+
+    .admin-header {
+        text-align: center;
+        padding: 2rem 1rem 1rem;
+    }
+
+    .admin-title {
+        font-size: 2rem;
+        font-weight: 700;
+        color: #2a4365;
+    }
+
+    .admin-welcome {
+        background: rgba(255, 255, 255, 0.9);
+        border-radius: 12px;
+        padding: 1.5rem;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
+        margin-bottom: 2rem;
+        text-align: center;
+    }
+
+    .admin-actions {
+        margin-top: 1rem;
+        display: flex;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+
+    .admin-btn {
+        background-color: #3182ce;
+        color: white;
+        padding: 0.5rem 1rem;
+        border-radius: 8px;
+        text-decoration: none;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-weight: 500;
+        transition: background-color 0.3s;
+    }
+
+    .admin-btn:hover {
+        background-color: #2b6cb0;
+    }
+
+    .admin-section {
+        margin-bottom: 2rem;
+    }
+
+    .admin-section h3 {
+        font-size: 1.5rem;
+        margin-bottom: 1rem;
+        color: #2a4365;
+        border-bottom: 2px solid #cbd5e0;
+        padding-bottom: 0.5rem;
+    }
+
+    .admin-module-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 1.5rem;
+    }
+
+    .admin-card {
+        background: linear-gradient(145deg, #ffffff, #f0f4ff);
+        border-radius: 16px;
+        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
+        overflow: hidden;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .admin-card:hover {
+        transform: translateY(-6px);
+        box-shadow: 0 12px 36px rgba(0, 0, 0, 0.12);
+    }
+
+    .admin-card-header {
+        background-color: #f7fafc;
+        font-weight: 600;
+        padding: 1rem 1.25rem;
+        font-size: 1.1rem;
+        color: #2a4365;
+        border-bottom: 1px solid #e2e8f0;
+    }
+
+    .admin-card-body ul {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+    }
+
+    .admin-card-body li {
+        padding: 0.75rem 1.25rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 1px solid #edf2f7;
+        font-size: 0.95rem;
+        color: #2d3748;
+    }
+
+    .admin-card-body li:last-child {
+        border-bottom: none;
+    }
+
+    .action-links {
+        display: flex;
+        gap: 0.75rem;
+    }
+
+    .action-link {
+        color: #3182ce;
+        font-size: 0.9rem;
+        font-weight: 500;
+        text-decoration: none;
+    }
+
+    .action-link:hover {
+        text-decoration: underline;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="admin-header">
+        <h1 class="admin-title">CollaboraSync Admin Portal</h1>
+        <p class="text-muted">Administration interface for managing CollaboraSync</p>
+    </div>
+
+    <div class="admin-welcome">
+        <h2 class="h5 mb-3">Welcome to the Admin Portal</h2>
+        <p>This is the administration interface for managing the CollaboraSync application. Here you can view and edit database records directly.</p>
+
+        <div class="admin-actions">
+            <a href="{% url 'dashboard:index' %}" class="admin-btn">
+                <i class="bi bi-arrow-left"></i> Return to Dashboard
+            </a>
+            <a href="{% url 'accounts:user_list' %}" class="admin-btn">
+                <i class="bi bi-people-fill"></i> Manage Users
+            </a>
+            <a href="{% url 'accounts:password_change' %}" class="admin-btn">
+                <i class="bi bi-key-fill"></i> Change Password
+            </a>
+        </div>
+    </div>
+
+    <div class="admin-section">
+        <h3><i class="bi bi-person-lines-fill me-2"></i>Accounts</h3>
+        <div class="admin-module-grid">
+            <div class="admin-card">
+                <div class="admin-card-header">Users</div>
+                <div class="admin-card-body">
+                    <ul>
+                        <li>
+                            <a href="{% url 'accounts:user_list' %}"><i class="bi bi-people-fill"></i> Users</a>
+                            <div class="action-links">
+                                <a href="{% url 'accounts:user_create' %}" class="action-link">Add</a>
+                                <a href="{% url 'accounts:user_list' %}" class="action-link">Change</a>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="admin-section">
+        <h3><i class="bi bi-graph-up-arrow me-2"></i>Analytics</h3>
+        <div class="admin-module-grid">
+            <div class="admin-card">
+                <div class="admin-card-header">Analytics Snapshots</div>
+                <div class="admin-card-body">
+                    <ul>
+                        <li>
+                            <a href="{% url 'analytics:analytics_snapshots' %}"><i class="bi bi-bar-chart-line"></i> Analytics Snapshots</a>
+                            <div class="action-links">
+                                <a href="{% url 'analytics:analytics_snapshots' %}" class="action-link">View</a>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            <div class="admin-card">
+                <div class="admin-card-header">Reports</div>
+                <div class="admin-card-body">
+                    <ul>
+                        <li>
+                            <a href="{% url 'analytics:report_list' %}"><i class="bi bi-file-earmark-bar-graph"></i> Reports</a>
+                            <div class="action-links">
+                                <a href="{% url 'analytics:report_create' %}" class="action-link">Generate</a>
+                                <a href="{% url 'analytics:report_list' %}" class="action-link">View</a>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            <div class="admin-card">
+                <div class="admin-card-header">Task Analytics</div>
+                <div class="admin-card-body">
+                    <ul>
+                        <li>
+                            <a href="{% url 'analytics:task_analytics' %}"><i class="bi bi-clock-history"></i> Task Completion Times</a>
+                            <div class="action-links">
+                                <a href="{% url 'analytics:task_analytics' %}" class="action-link">View</a>
+                            </div>
+                        </li>
+                        <li>
+                            <a href="{% url 'analytics:productivity_analytics' %}"><i class="bi bi-speedometer2"></i> User Productivity</a>
+                            <div class="action-links">
+                                <a href="{% url 'analytics:productivity_analytics' %}" class="action-link">View</a>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            <div class="admin-card">
+                <div class="admin-card-header">Dashboard</div>
+                <div class="admin-card-body">
+                    <ul>
+                        <li>
+                            <a href="{% url 'analytics:dashboard' %}"><i class="bi bi-layout-text-window-reverse"></i> Analytics Dashboard</a>
+                            <div class="action-links">
+                                <a href="{% url 'analytics:dashboard' %}" class="action-link">View</a>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="admin-section">
+        <h3><i class="bi bi-kanban me-2"></i>Projects & Tasks</h3>
+        <div class="admin-module-grid">
+            <div class="admin-card">
+                <div class="admin-card-header">Projects</div>
+                <div class="admin-card-body">
+                    <ul>
+                        <li>
+                            <a href="{% url 'projects:list' %}"><i class="bi bi-folder2-open"></i> Projects</a>
+                            <div class="action-links">
+                                <a href="{% url 'projects:create' %}" class="action-link">Add</a>
+                                <a href="{% url 'projects:list' %}" class="action-link">View</a>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            <div class="admin-card">
+                <div class="admin-card-header">Tasks</div>
+                <div class="admin-card-body">
+                    <ul>
+                        <li>
+                            <a href="{% url 'tasks:list' %}">Tasks List</a>
+                            <div class="action-links">
+                                <a href="{% url 'tasks:create' %}" class="action-link">Add</a>
+                                <a href="{% url 'tasks:list' %}" class="action-link">View</a>
+                            </div>
+                        </li>
+                        <li>
+                            <a href="{% url 'tasks:kanban' %}">Kanban Board</a>
+                            <div class="action-links">
+                                <a href="{% url 'tasks:kanban' %}" class="action-link">View</a>
+                            </div>
+                        </li>
+                        <li>
+                            <a href="{% url 'tasks:calendar' %}">Task Calendar</a>
+                            <div class="action-links">
+                                <a href="{% url 'tasks:calendar' %}" class="action-link">View</a>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

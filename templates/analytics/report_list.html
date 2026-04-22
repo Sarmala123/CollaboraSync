@@ -1,0 +1,167 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Reports{% endblock %}
+
+{% block extra_css %}
+<style>
+    body {
+        background: linear-gradient(to bottom right, #e3f2fd, #d6eaff);
+    }
+
+    .report-card {
+        border-radius: 12px;
+        background: #ffffffcc;
+        backdrop-filter: blur(6px);
+        box-shadow: 0 8px 16px rgba(0, 0, 0, 0.08);
+        transition: transform 0.3s ease;
+        margin-bottom: 24px;
+        padding: 1.5rem;
+    }
+
+    .report-card:hover {
+        transform: translateY(-6px);
+    }
+
+    .report-icon {
+        font-size: 2.25rem;
+        margin-bottom: 0.5rem;
+    }
+
+    .pdf-icon { color: #dc3545; }
+    .excel-icon { color: #28a745; }
+    .csv-icon { color: #17a2b8; }
+    .json-icon { color: #ffc107; }
+
+    .report-metadata {
+        margin-top: 0.75rem;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+    }
+
+    .report-meta-item {
+        background-color: #f1f5f9;
+        padding: 5px 12px;
+        border-radius: 20px;
+        font-size: 0.75rem;
+        color: #333;
+    }
+
+    .report-actions {
+        margin-top: 1rem;
+        display: flex;
+        gap: 0.5rem;
+        justify-content: flex-end;
+    }
+
+    .breadcrumb {
+        background-color: transparent;
+        padding-left: 0;
+    }
+
+    .btn {
+        border-radius: 8px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{% url 'analytics:dashboard' %}">Analytics</a></li>
+                    <li class="breadcrumb-item active">Reports</li>
+                </ol>
+            </nav>
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1 class="display-5 fw-semibold mb-1">📊 My Reports</h1>
+                    <p class="text-muted">Generate and manage custom reports</p>
+                </div>
+                <div>
+                    <a href="{% url 'analytics:report_create' %}" class="btn btn-primary">
+                        <i class="fas fa-plus me-2"></i> Create New Report
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% if reports %}
+    <div class="row">
+        {% for report in reports %}
+        <div class="col-md-6 col-lg-4">
+            <div class="report-card">
+                <div class="d-flex align-items-start">
+                    <div class="me-3">
+                        {% if report.format == 'pdf' %}
+                        <i class="fas fa-file-pdf report-icon pdf-icon"></i>
+                        {% elif report.format == 'excel' %}
+                        <i class="fas fa-file-excel report-icon excel-icon"></i>
+                        {% elif report.format == 'csv' %}
+                        <i class="fas fa-file-csv report-icon csv-icon"></i>
+                        {% else %}
+                        <i class="fas fa-file-code report-icon json-icon"></i>
+                        {% endif %}
+                    </div>
+                    <div class="flex-grow-1">
+                        <h5 class="fw-bold mb-1">{{ report.title }}</h5>
+                        <p class="text-muted small">{{ report.description|default:"No description"|truncatechars:100 }}</p>
+
+                        <div class="report-metadata">
+                            <span class="report-meta-item">
+                                <i class="fas fa-tag me-1"></i> {{ report.report_type.name }}
+                            </span>
+                            {% if report.project %}
+                            <span class="report-meta-item">
+                                <i class="fas fa-project-diagram me-1"></i> {{ report.project.name }}
+                            </span>
+                            {% endif %}
+                            <span class="report-meta-item">
+                                <i class="fas fa-sync-alt me-1"></i> {{ report.get_frequency_display }}
+                            </span>
+                        </div>
+
+                        {% if report.last_generated or report.next_generation %}
+                        <div class="mt-2 small text-muted">
+                            {% if report.last_generated %}
+                            <div><i class="fas fa-clock me-1"></i> Last generated: {{ report.last_generated|date:"M j, Y, g:i a" }}</div>
+                            {% endif %}
+                            {% if report.next_generation and report.frequency != 'once' %}
+                            <div><i class="fas fa-calendar-alt me-1"></i> Next: {{ report.next_generation|date:"M j, Y, g:i a" }}</div>
+                            {% endif %}
+                        </div>
+                        {% endif %}
+
+                        <div class="report-actions">
+                            <a href="{% url 'analytics:report_detail' report.id %}" class="btn btn-sm btn-outline-primary">
+                                View
+                            </a>
+                            <a href="{% url 'analytics:generate_report' report.id %}" class="btn btn-sm btn-success">
+                                Generate
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="row">
+        <div class="col-md-12">
+            <div class="alert alert-info shadow-sm p-4 rounded">
+                <h5 class="alert-heading mb-2">No Reports Yet</h5>
+                <p class="mb-2">You haven't created any reports yet. Start generating reports to track project progress and team productivity.</p>
+                <a href="{% url 'analytics:report_create' %}" class="btn btn-primary mt-2">
+                    <i class="fas fa-plus me-1"></i> Create Your First Report
+                </a>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

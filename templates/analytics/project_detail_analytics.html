@@ -1,0 +1,271 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load analytics_filters %}
+
+{% block title %}{{ page_title }}{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/chart.js@3.7.1/dist/chart.min.css">
+<style>
+    body {
+        background: linear-gradient(135deg, #e0f7fa, #dbeafe);
+    }
+
+    .analytics-card {
+        border-radius: 12px;
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.05);
+        transition: transform 0.3s ease;
+        margin-bottom: 20px;
+    }
+
+    .analytics-card:hover {
+        transform: translateY(-5px);
+    }
+
+    .stat-card {
+        text-align: center;
+        padding: 24px;
+        border-radius: 12px;
+        background-color: white;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.06);
+    }
+
+    .stat-value {
+        font-size: 2rem;
+        font-weight: bold;
+    }
+
+    .stat-label {
+        font-size: 0.85rem;
+        color: #6c757d;
+        text-transform: uppercase;
+        margin-bottom: 0;
+    }
+
+    .progress-circle {
+        position: relative;
+        width: 120px;
+        height: 120px;
+        margin: 0 auto;
+    }
+
+    .progress-circle svg {
+        width: 100%;
+        height: 100%;
+    }
+
+    .progress-circle circle {
+        fill: none;
+        stroke-width: 10;
+    }
+
+    .progress-circle .bg {
+        stroke: #f1f1f1;
+    }
+
+    .progress-circle .progress {
+        stroke: #28a745;
+        stroke-linecap: round;
+        transform: rotate(-90deg);
+        transform-origin: 50% 50%;
+        transition: stroke-dashoffset 0.4s ease-in-out;
+    }
+
+    .progress-percentage {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        font-weight: bold;
+        font-size: 1.3rem;
+    }
+
+    .chart-container {
+        position: relative;
+        height: 300px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{% url 'analytics:dashboard' %}">Analytics</a></li>
+                    <li class="breadcrumb-item"><a href="{% url 'analytics:project_analytics' %}">Projects</a></li>
+                    <li class="breadcrumb-item active">{{ project.name }}</li>
+                </ol>
+            </nav>
+            <h1 class="display-5 fw-bold mb-2">{{ project.name }}</h1>
+            <p class="text-muted">Project analytics and performance metrics</p>
+            <hr>
+        </div>
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="stat-card">
+                <p class="stat-label">Total Tasks</p>
+                <p class="stat-value">{{ total_tasks }}</p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card">
+                <p class="stat-label">Completed</p>
+                <p class="stat-value text-success">{{ completed_tasks }}</p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card">
+                <p class="stat-label">Overdue</p>
+                <p class="stat-value text-danger">{{ overdue_tasks }}</p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card">
+                <p class="stat-label">Completion</p>
+                <p class="stat-value">{{ completion_percentage }}%</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Progress + Status Charts -->
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="analytics-card bg-white p-4">
+                <h5 class="text-center mb-3">Completion Progress</h5>
+                <div class="progress-circle">
+                    <svg>
+                        <circle class="bg" cx="60" cy="60" r="50"></circle>
+                        <circle class="progress" cx="60" cy="60" r="50"
+                            stroke-dasharray="314.16"
+                            stroke-dashoffset="{% with remaining=100|subtract:completion_percentage %}{% with offset=314.16|multiply:remaining %}{{ offset|divide:100 }}{% endwith %}{% endwith %}" />
+                    </svg>
+                    <div class="progress-percentage">{{ completion_percentage }}%</div>
+                </div>
+                <p class="text-center mt-3">{{ completed_tasks }} of {{ total_tasks }} tasks completed</p>
+            </div>
+        </div>
+
+        <div class="col-md-8">
+            <div class="analytics-card bg-white p-4">
+                <h5 class="card-title">Task Status Distribution</h5>
+                <div class="chart-container">
+                    <canvas id="taskStatusChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Priority Distribution -->
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="analytics-card bg-white p-4">
+                <h5 class="card-title">Task Priority Distribution</h5>
+                <div class="chart-container" style="height: 200px;">
+                    <canvas id="taskPriorityChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Completion Trend -->
+    <div class="row">
+        <div class="col-md-12">
+            <div class="analytics-card bg-white p-4">
+                <h5 class="card-title">Completion Trend</h5>
+                <div class="chart-container">
+                    <canvas id="completionTrendChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@3.7.1/dist/chart.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const statusCtx = document.getElementById('taskStatusChart').getContext('2d');
+    const priorityCtx = document.getElementById('taskPriorityChart').getContext('2d');
+    const trendCtx = document.getElementById('completionTrendChart').getContext('2d');
+
+    // Task Status Chart
+    new Chart(statusCtx, {
+        type: 'bar',
+        data: {
+            labels: [{% for item in task_status_counts %}'{{ item.status|capfirst }}'{% if not forloop.last %}, {% endif %}{% endfor %}],
+            datasets: [{
+                label: 'Tasks by Status',
+                data: [{% for item in task_status_counts %}{{ item.count }}{% if not forloop.last %}, {% endif %}{% endfor %}],
+                backgroundColor: ['#28a745', '#007bff', '#ffc107', '#dc3545', '#6c757d']
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: { precision: 0 }
+                }
+            }
+        }
+    });
+
+    // Priority Chart
+    new Chart(priorityCtx, {
+        type: 'doughnut',
+        data: {
+            labels: [{% for item in task_priority_counts %}'{{ item.priority|capfirst }}'{% if not forloop.last %}, {% endif %}{% endfor %}],
+            datasets: [{
+                data: [{% for item in task_priority_counts %}{{ item.count }}{% if not forloop.last %}, {% endif %}{% endfor %}],
+                backgroundColor: ['#6c757d', '#28a745', '#ffc107', '#dc3545']
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { position: 'right' }
+            }
+        }
+    });
+
+    // Completion Trend Chart
+    new Chart(trendCtx, {
+        type: 'line',
+        data: {
+            labels: [{% for item in completion_trend %}'{{ item.day|date:"Y-m-d" }}'{% if not forloop.last %}, {% endif %}{% endfor %}],
+            datasets: [{
+                label: 'Completion %',
+                data: [{% for item in completion_trend %}{{ item.count }}{% if not forloop.last %}, {% endif %}{% endfor %}],
+                backgroundColor: 'rgba(40, 167, 69, 0.2)',
+                borderColor: '#28a745',
+                tension: 0.4,
+                fill: true
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    max: 100,
+                    ticks: {
+                        callback: function (value) {
+                            return value + '%';
+                        }
+                    }
+                }
+            }
+        }
+    });
+});
+</script>
+{% endblock %}

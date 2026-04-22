@@ -1,0 +1,205 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Create Report | {{ block.super }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    body {
+        background: linear-gradient(135deg, #dbeafe, #e0f7fa);
+    }
+
+    .card {
+        border-radius: 12px;
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.06);
+        border: none;
+    }
+
+    .form-control, .form-select {
+        border-radius: 0.5rem;
+        box-shadow: none !important;
+    }
+
+    .form-check-label {
+        margin-left: 0.25rem;
+    }
+
+    .btn-primary {
+        border-radius: 0.5rem;
+    }
+
+    .btn-outline-secondary, .btn-outline-primary {
+        border-radius: 0.5rem;
+    }
+
+    h1.display-4 {
+        font-size: 2.3rem;
+        font-weight: 600;
+    }
+
+    .breadcrumb {
+        background: transparent;
+        padding-left: 0;
+    }
+
+    .form-text {
+        font-size: 0.85rem;
+        color: #6c757d;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1 class="display-4 mb-0">Create New Report</h1>
+                    <p class="text-muted">Configure a customized report to analyze project or system data</p>
+                </div>
+                <a href="{% url 'analytics:report_list' %}" class="btn btn-outline-primary">
+                    <i class="fas fa-arrow-left me-2"></i> Back to Reports
+                </a>
+            </div>
+            <hr>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-10 offset-lg-1">
+            <div class="card p-4">
+                <form method="post" action="{% url 'analytics:report_create' %}">
+                    {% csrf_token %}
+
+                    {% if form.errors %}
+                    <div class="alert alert-danger">
+                        <h5 class="alert-heading">Please fix the following errors:</h5>
+                        {{ form.errors }}
+                    </div>
+                    {% endif %}
+
+                    <!-- Report Title -->
+                    <div class="mb-3 row">
+                        <label for="id_title" class="col-sm-3 col-form-label">Report Title <span class="text-danger">*</span></label>
+                        <div class="col-sm-9">
+                            <input type="text" name="title" id="id_title" class="form-control" required>
+                            <small class="form-text">A descriptive name for your report</small>
+                        </div>
+                    </div>
+
+                    <!-- Description -->
+                    <div class="mb-3 row">
+                        <label for="id_description" class="col-sm-3 col-form-label">Description</label>
+                        <div class="col-sm-9">
+                            <textarea name="description" id="id_description" class="form-control" rows="3"></textarea>
+                            <small class="form-text">Optional: Describe the purpose of this report</small>
+                        </div>
+                    </div>
+
+                    <!-- Report Type -->
+                    <div class="mb-3 row">
+                        <label for="id_report_type" class="col-sm-3 col-form-label">Report Type <span class="text-danger">*</span></label>
+                        <div class="col-sm-9">
+                            <select name="report_type" id="id_report_type" class="form-select" required>
+                                <option value="">-- Select Report Type --</option>
+                                {% for report_type in report_types %}
+                                <option value="{{ report_type.id }}">{{ report_type.name }}</option>
+                                {% endfor %}
+                            </select>
+                            <small class="form-text">The type of data to include in the report</small>
+                        </div>
+                    </div>
+
+                    <!-- Project -->
+                    <div class="mb-3 row">
+                        <label for="id_project" class="col-sm-3 col-form-label">Project</label>
+                        <div class="col-sm-9">
+                            <select name="project" id="id_project" class="form-select">
+                                <option value="">-- All Projects --</option>
+                                {% for project in projects %}
+                                <option value="{{ project.id }}">{{ project.name }}</option>
+                                {% endfor %}
+                            </select>
+                            <small class="form-text">Optional: Choose a specific project</small>
+                        </div>
+                    </div>
+
+                    <!-- Format -->
+                    <div class="mb-3 row">
+                        <label for="id_format" class="col-sm-3 col-form-label">Format <span class="text-danger">*</span></label>
+                        <div class="col-sm-9">
+                            <select name="format" id="id_format" class="form-select" required>
+                                <option value="pdf">PDF</option>
+                                <option value="excel">Excel</option>
+                                <option value="csv">CSV</option>
+                                <option value="json">JSON</option>
+                            </select>
+                            <small class="form-text">Preferred export format for the report</small>
+                        </div>
+                    </div>
+
+                    <!-- Frequency -->
+                    <div class="mb-3 row">
+                        <label for="id_frequency" class="col-sm-3 col-form-label">Generation Frequency <span class="text-danger">*</span></label>
+                        <div class="col-sm-9">
+                            <select name="frequency" id="id_frequency" class="form-select" required>
+                                <option value="once">One-time</option>
+                                <option value="daily">Daily</option>
+                                <option value="weekly">Weekly</option>
+                                <option value="monthly">Monthly</option>
+                                <option value="quarterly">Quarterly</option>
+                            </select>
+                            <small class="form-text">How often should the report be generated</small>
+                        </div>
+                    </div>
+
+                    <!-- Additional Parameters -->
+                    <div class="mb-4 row">
+                        <label class="col-sm-3 col-form-label">Additional Options</label>
+                        <div class="col-sm-9">
+                            <div class="form-check mb-2">
+                                <input class="form-check-input" type="checkbox" name="include_charts" id="id_include_charts" value="true">
+                                <label class="form-check-label" for="id_include_charts">Include visual charts</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" name="include_raw_data" id="id_include_raw_data" value="true">
+                                <label class="form-check-label" for="id_include_raw_data">Include raw data tables</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Submit -->
+                    <div class="row">
+                        <div class="col-sm-9 offset-sm-3">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save me-2"></i> Create Report
+                            </button>
+                            <a href="{% url 'analytics:report_list' %}" class="btn btn-outline-secondary ms-2">Cancel</a>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const frequencySelect = document.getElementById('id_frequency');
+        frequencySelect.addEventListener('change', function () {
+            const selected = frequencySelect.value;
+            // Add any logic to show/hide fields based on frequency
+        });
+
+        // Optional: Enhance dynamic options
+        const reportTypeSelect = document.getElementById('id_report_type');
+        reportTypeSelect.addEventListener('change', function () {
+            const typeId = this.value;
+            // Fetch or adjust form dynamically if needed
+        });
+    });
+</script>
+{% endblock %}

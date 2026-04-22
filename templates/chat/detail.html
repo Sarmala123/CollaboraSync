@@ -1,0 +1,197 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ chat_room.name }} - Chat - Task Management{% endblock %}
+{% block page_title %}{{ chat_room.name }} - Chat Room{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item">
+    <a href="{% url 'dashboard:index' %}" class="breadcrumb-link">Dashboard</a>
+</li>
+<li class="breadcrumb-item">
+    <a href="{% url 'chat:list' %}" class="breadcrumb-link">Chat Rooms</a>
+</li>
+<li class="breadcrumb-item">
+    <span class="breadcrumb-link">{{ chat_room.name }}</span>
+</li>
+{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/chat.css' %}">
+<style>
+  body {
+    background: linear-gradient(135deg, #f0f4ff, #e0f7fa);
+  }
+  .chat-container {
+    display: flex;
+    height: calc(100vh - 130px);
+    overflow: hidden;
+    border-radius: 12px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+  }
+  .chat-sidebar {
+    width: 280px;
+    background-color: #ffffffd9;
+    backdrop-filter: blur(10px);
+    border-right: 1px solid #e2e8f0;
+    padding: 1rem;
+    overflow-y: auto;
+  }
+  .chat-main {
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+    background: #f8fbff;
+  }
+  .chat-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+  }
+  .chat-messages {
+    flex-grow: 1;
+    padding: 1rem;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+  .chat-message {
+    padding: 0.75rem 1rem;
+    border-radius: 1rem;
+    max-width: 60%;
+    font-size: 0.95rem;
+    position: relative;
+  }
+  .chat-message.incoming {
+    background: #e2e8f0;
+    align-self: flex-start;
+  }
+  .chat-message.outgoing {
+    background: #3b82f6;
+    color: white;
+    align-self: flex-end;
+  }
+  .chat-message-meta {
+    font-size: 0.75rem;
+    color: #6b7280;
+    margin-top: 0.25rem;
+  }
+  .chat-input-container {
+    padding: 1rem;
+    border-top: 1px solid #e5e7eb;
+    background: #ffffff;
+  }
+  .chat-input-wrapper {
+    display: flex;
+    align-items: center;
+    background: #f1f5f9;
+    border-radius: 0.75rem;
+    padding: 0.5rem 1rem;
+  }
+  .chat-input {
+    flex-grow: 1;
+    border: none;
+    background: transparent;
+    outline: none;
+    padding: 0.5rem;
+    font-size: 1rem;
+  }
+  .chat-send-btn {
+    background-color: #3b82f6;
+    border: none;
+    padding: 0.5rem 1rem;
+    color: white;
+    border-radius: 0.75rem;
+    transition: background-color 0.3s ease;
+  }
+  .chat-send-btn:hover {
+    background-color: #2563eb;
+  }
+  .chat-empty-state {
+    text-align: center;
+    color: #9ca3af;
+    margin-top: 2rem;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="chat-container" id="chat-container">
+
+  <!-- Chat Sidebar -->
+  <div class="chat-sidebar">
+    <div class="chat-header">
+      <h5 class="chat-header-title">
+        <i class="fas fa-comments"></i>
+        {{ chat_room.name }}
+      </h5>
+    </div>
+
+    <div class="chat-members">
+      <h6 class="chat-members-title">Members ({{ chat_room.members.count }})</h6>
+      <div class="chat-members-list">
+        {% for member in chat_room.members.all %}
+        <div class="chat-member mb-2">
+          <strong>{{ member.get_full_name|default:member.username }}</strong>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Chat Main -->
+  <div class="chat-main">
+    <div class="chat-messages" id="chat-messages">
+      {% for message in chat_room.messages.all %}
+      <div class="chat-message {% if message.sender == request.user %}outgoing{% else %}incoming{% endif %}">
+        <div class="chat-message-content">{{ message.content }}</div>
+        <div class="chat-message-meta">
+          <span>{{ message.sender.get_full_name|default:message.sender.username }}</span> • 
+          <span>{{ message.created_at|date:"M d, Y H:i" }}</span>
+        </div>
+      </div>
+      {% empty %}
+      <div class="chat-empty-state">
+        <i class="fas fa-comments"></i>
+        <h5>No Messages Yet</h5>
+        <p class="text-muted">Be the first to start a conversation!</p>
+      </div>
+      {% endfor %}
+    </div>
+
+    <div class="chat-input-container">
+      <form class="chat-input-form" id="chat-form">
+        <div class="chat-input-wrapper">
+          <input type="text" class="chat-input" id="chat-message-input" placeholder="Type a message..." autocomplete="off">
+        </div>
+        <button type="submit" class="btn chat-send-btn">
+          <i class="fas fa-paper-plane"></i>
+        </button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div id="chat-notification" class="chat-notification"></div>
+{% endblock %}
+
+
+{% block extra_js %}
+<script src="{% static 'js/chat-simple.js' %}"></script>
+<script>
+    window.chatRoomId = {{ chat_room.id }};
+    window.currentUser = {
+        id: {{ request.user.id }},
+        username: "{{ request.user.username }}",
+        fullName: "{{ request.user.get_full_name|default:request.user.username }}"
+    };
+    if (window.WebSocket) {
+        console.log('WebSocket is supported by this browser');
+    } else {
+        console.error('WebSocket is NOT supported by this browser');
+        alert('Your browser does not support WebSockets. Please upgrade to a modern browser to use the chat.');
+    }
+</script>
+{% endblock %}
