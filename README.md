@@ -1,123 +1,82 @@
-# Task Management System
+CollaboraSync
 
-A comprehensive task management application with role-based permissions, Kanban boards, interactive calendars, and project tracking functionality built with Django and vanilla JavaScript.
+CollaboraSync is a Django-based task and project management system designed to help teams collaborate efficiently by organizing projects, managing tasks, and tracking progress in a structured workflow environment.
 
-## Features
+Overview
 
-- User authentication with admin verification
-- Role-based permissions (Admin, Project Manager, Team Member, Leader)
-- Project management with task assignments
-- Kanban board for task visualization
-- Real-time notifications and chat
-- File attachments and comments on tasks
-- Task status tracking and deadline management
+This application provides a centralized platform where users can create projects, assign tasks, manage deadlines, and communicate within teams. It supports role-based access and is structured to simulate real-world collaborative software systems.
 
-## System Requirements
+The system is built using Django with modular applications for accounts, projects, tasks, chat, notifications, and analytics.
 
-- Python 3.11 or higher
-- PostgreSQL 13 or higher
-- Docker and Docker Compose (optional, for containerized setup)
+Features
+User authentication and account management
+Role-based access control (admin, manager, team members)
+Project creation and management
+Task creation, assignment, and tracking
+Kanban-style task workflow
+Calendar-based task visibility
+Real-time notifications
+Team chat functionality
+File attachments and comments on tasks
+Basic analytics and reporting
+Tech Stack
+Python
+Django
+Django Channels (for real-time features)
+SQLite (default development database)
+HTML, CSS, JavaScript
+Docker (optional setup support)
+Project Structure
 
-## Installation
+apps/ – Contains modular Django applications
+task_management/ – Main project configuration
+templates/ – HTML templates
+static/ – CSS, JS, and assets
+media/ – Uploaded files
+Dockerfile / docker-compose.yml – Container setup
 
-### Option 1: Local Setup
+Installation
+1. Clone the repository
 
-1. Clone the repository:
-   ```
-   git clone <repository-url>
-   cd task-management
-   ```
+git clone https://github.com/Sarmala123/CollaboraSync.git
 
-2. Create a virtual environment and activate it:
-   ```
-   python -m venv venv
-   source venv/bin/activate  # On Windows: venv\Scripts\activate
-   ```
+cd CollaboraSync
 
-3. Install the required packages:
-   ```
-   pip install -r project_requirements.txt
-   ```
+2. Create virtual environment
 
-4. Create a `.env` file from the example:
-   ```
-   cp .env.example .env
-   ```
-   Then edit the `.env` file with your specific settings.
+python -m venv venv
+source venv/bin/activate
 
-5. Configure the database:
-   ```
-   python manage.py migrate
-   ```
+3. Install dependencies
 
-6. Create a superuser:
-   ```
-   python manage.py createsuperuser
-   ```
+pip install -r project_requirements.txt
 
-7. Run the development server:
-   ```
-   python manage.py runserver
-   ```
+4. Apply migrations
 
-### Option 2: Docker Setup
+python manage.py migrate
 
-1. Clone the repository:
-   ```
-   git clone <repository-url>
-   cd task-management
-   ```
+5. Create superuser
 
-2. Create a `.env` file from the example:
-   ```
-   cp .env.example .env
-   ```
-   Then edit the `.env` file with your specific settings.
+python manage.py createsuperuser
 
-3. Build and start the Docker containers:
-   ```
-   docker-compose up -d
-   ```
+6. Run development server
 
-4. Create a superuser:
-   ```
-   docker-compose exec web python manage.py createsuperuser
-   ```
+python manage.py runserver
 
-5. Access the application at http://localhost:8000
+Usage
+Log in using admin or created user account
+Create projects and assign team members
+Add and manage tasks under projects
+Track progress using Kanban board
+Use chat and notifications for collaboration
+Notes
+This project is intended for educational and academic purposes.
+Some real-time features require Django Channels configuration.
+Media and static files should be configured properly for production use.
+Author
 
-## User Roles
+Sarmala Tamang
 
-1. **Admin**: Full access to all functionalities, user management, and system configuration.
-2. **Project Manager**: Can create projects, assign tasks, and manage project resources.
-3. **Team Member**: Can update task status, add comments, and upload files.
-4. **Leader**: Can manage team members and track project progress.
+License
 
-## Usage
-
-1. Login as an admin to verify new user accounts
-2. Create projects and add team members
-3. Create tasks and assign them to team members
-4. Use the Kanban board to visualize and manage task progress
-5. Receive real-time notifications when tasks are assigned or updated
-6. Use the chat feature for team communication
-
-## Development
-
-### Backend Structure
-
-- `apps/accounts`: User authentication and profile management
-- `apps/projects`: Project management functionality
-- `apps/tasks`: Task management with Kanban boards
-- `apps/notifications`: Real-time notifications
-- `apps/chat`: Real-time chat functionality
-
-### Frontend Features
-
-- Bootstrap CSS for responsive design
-- Vanilla JavaScript for interactivity
-- WebSocket for real-time updates
-
-## License
-
-This project is licensed under the MIT License - see the LICENSE file for details.
+This project is for academic use. No commercial license applied.
